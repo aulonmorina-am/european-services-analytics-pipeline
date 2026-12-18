@@ -58,6 +58,7 @@ def test_dataset_configuration_contains_required_sources() -> None:
         assert "CONF_STATUS" in dataset.required_columns
         assert "OBS_VALUE" in dataset.required_columns
     assert _configured_years(config.datasets["bop_its6_det"]) == (2022, 2023, 2024)
+    assert "UK" not in config.datasets["bop_its6_det"].partition_values
 
 
 def test_get_dataset_unknown_code_lists_available() -> None:

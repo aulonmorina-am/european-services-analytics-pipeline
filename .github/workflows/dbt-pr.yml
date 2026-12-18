@@ -126,10 +126,11 @@ jobs:
       - name: Validate semantic layer resources
         run: uv run dbt ls --project-dir dbt --target dev --resource-type semantic_model --resource-type metric --output name
 
-      # Slim CI: build only what changed in this PR + downstream. --defer resolves
-      # unchanged upstream refs against prod (read-only); --target dev writes the
-      # selected models into DEV_* schemas. If no prod manifest exists yet (first
-      # PRs), fall back to a full dev-target build.
+      # Slim CI: build only what changed in this PR + downstream. Always include
+      # the reporter completeness guard so it runs even when its fact models did
+      # not change. --defer resolves unchanged upstream refs against prod (read-only);
+      # --target dev writes selected models into DEV_* schemas. Without a prod
+      # manifest (first PRs), fall back to a full dev-target build.
       # Seeds are load-once tables: dbt truncates and re-inserts into the existing
       # table, so a seed whose CSV gains a column fails with "invalid identifier"
       # against the old schema. full-refresh drops and recreates them. Run first so
@@ -141,7 +142,8 @@ jobs:
         run: |
           if [ -f prod_state/manifest.json ]; then
             uv run dbt build --project-dir dbt --target dev \
-              --select state:modified+ --defer --state prod_state
+              --select state:modified+ assert_reporter_year_flow_value_coverage \
+              --defer --state prod_state
           else
             echo "No prod manifest yet - running full build on dev target"
             uv run dbt build --project-dir dbt --target dev

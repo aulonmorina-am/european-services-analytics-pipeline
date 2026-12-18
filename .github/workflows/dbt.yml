@@ -77,12 +77,18 @@ jobs:
       - name: Check source freshness
         run: uv run dbt source freshness --project-dir dbt --target prod
 
+      - name: Explain content freshness scope
+        run: |
+          echo "::notice title=Content freshness scope::Source freshness measures Fivetran _fivetran_synced, not Eurostat content vintage. At the 2026-12-18 audit, bop_its6_det data was at the April 2026 vintage."
+
       # Seeds are load-once tables: dbt truncates and re-inserts into the existing
       # table, so a seed whose CSV gains a column fails with "invalid identifier"
       # against the old schema. full-refresh drops and recreates them.
       - name: Load seeds (prod target)
         run: uv run dbt seed --project-dir dbt --target prod --full-refresh
 
+      # Full dbt build includes the warn-level reporter/year/flow coverage test;
+      # suppressed Eurostat cells are visible in CI without blocking deployment.
       - name: Build and test models (prod target)
         run: uv run dbt build --project-dir dbt --target prod
 

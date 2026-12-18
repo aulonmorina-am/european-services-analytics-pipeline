@@ -7,7 +7,7 @@
 -- is_reporting_level is NOT "service_level = 1". SOX ("commercial services") is a
 -- level-1 child of S whose value equals the sum of its 11 siblings, so it overlaps
 -- them. The seed declares the reporting grain explicitly to keep SOX out of it;
--- summing all 14 level-1 children over-counts exports by ~42%.
+-- including it adds ~11.4% at metric grain and about +100% where SOX is published.
 WITH RECURSIVE hierarchy AS (
 
     SELECT

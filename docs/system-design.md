@@ -94,7 +94,8 @@ definitions, never left to BI:
 
 The flags are **declared in the seeds**, not inferred from position. `SOX` is a
 level-1 child of `S` but duplicates its 11 siblings, so deriving the flag from
-`service_level = 1` would over-count BOP exports by ~42%.
+`service_level = 1` would over-count BOP exports by about 11.4% at metric grain;
+where SOX is published, including the duplicate can add roughly 100%.
 
 The reporter/year/flow coverage guard is warn-level because Eurostat can
 legitimately suppress a complete world-total cell: Switzerland's `WRL_REST`
@@ -108,6 +109,15 @@ than `partner_type = 'country'` (available for only 5 of 30 STEC reporters) is
 what keeps STEC from silently dropping 25 reporters. Partner-country detail lives
 in the `*_by_partner` metric, and the `*_eu27` variants read the pre-computed EU27
 row for headline cards.
+
+For `ext_stec01`, `ext_stec02`, and `ext_stec03`, partner coverage is uneven:
+25 of 30 reporters publish only `WRL_REST`, `EU27_2020`, `EXT_EU27_2020`, and
+`NAL`; country-level partner detail is published only for BG, CY, ES, PT, and RO.
+This is Eurostat's published coverage, not an extraction defect.
+
+An EU27 reporter row with `geo = 'EU27_2020'` and `partner = 'EU27_2020'` is a
+valid pre-computed intra-EU aggregate. It is not a duplicate of the member
+reporters and must not be deduplicated.
 
 #### Surrogate keys
 
@@ -231,12 +241,17 @@ and Türkiye to Western Asia; Eurostat's `XK` (Kosovo*) has no M49 entry, so its
 because they are not country/area entries in this classification. M49 groupings are
 for statistical convenience and do not imply political affiliation.
 
-`partner_area` groups Eurostat partner codes; it does not calculate intra-/extra-EU
-trade relative to a reporting geo. In particular, `EXTRA_EU` denotes Eurostat's
-`EXT_EU27_2020` and `EXT_EU_NAL` aggregates, while `EXT_EA20` and `EXT_EA_NAL`
-remain separate extra-euro-area codes (as does `EXT_EA21`, introduced for 2026).
-`EA21` is an EU aggregate, while `EXT_EA21` is not an extra-EU aggregate.
-`is_extra_eu_aggregate` is true only for the two `EXT_EU*` codes. Sources:
+`partner_area` is a code-level grouping, not reporter-relative intra-/extra-EU
+trade: `EU_MEMBER` (the 27 EU countries), `EU_AGGREGATE` (`EU27_2020`, `EA20`,
+`EA21`, `INT_EU_NAL`, `INT_EA_NAL`, `EU27_2020_NEA20`,
+`EU27_2020_NEA20_X_DK_SE`), `EU_INSTITUTION` (ECB/EIB/ESM/EFSF/EUI),
+`EXTRA_EU` (`EXT_EU27_2020`, `EXT_EU_NAL`), `EXTRA_EA` (`EXT_EA20`,
+`EXT_EA21`, `EXT_EA_NAL`), `WORLD` (`WRL_REST`), `NON_EU_COUNTRY`, and
+`OTHER_AGGREGATE` (remaining named groups, including regional unions and NAL
+groups). `EA21` is an EU aggregate;
+`EXT_EA20`/`EXT_EA21`/`EXT_EA_NAL` are extra-euro-area codes, not extra-EU
+aggregates. `is_extra_eu_aggregate` is true only for `EXT_EU27_2020` and
+`EXT_EU_NAL`. Sources:
 [UNSD M49](https://unstats.un.org/unsd/methodology/m49/)
 and [Eurostat BOP_ITS6_DET](https://ec.europa.eu/eurostat/databrowser/product/view/bop_its6_det).
 
@@ -248,11 +263,18 @@ GitHub Actions coordinates the execution of the pipeline:
 2. Extracted files are uploaded to ADLS Gen2.
 3. Fivetran polls ADLS Gen2 on its own schedule (managed Azure Blob Storage connector) and loads new files into the Snowflake RAW database.
 4. dbt transforms the data and compiles the semantic manifest.
-5. The BI tool consumes the marts and governed metrics.
+5. The current Power BI PBIP imports MARTS tables and defines its measures in DAX;
+   dbt MetricFlow metrics are separately defined and are not currently consumed by
+   that report. Snowflake Semantic Views are a future migration step.
 
 CI/CD runs alongside it: `.github/workflows/dbt-pr.yml` lints and builds on pull
 requests, and `dbt.yml` deploys with `dbt build --target prod` on merges to `main`
 and manual dispatch only.
+
+Source freshness uses `_fivetran_synced` with a 45-day warning and 60-day error
+threshold, appropriate for the monthly production schedule. This measures landing
+recency, not source content vintage: as of the 2026-12-18 audit, `bop_its6_det`
+data was at the April 2026 vintage.
 
 ## 6. Repository Structure
 
@@ -288,9 +310,14 @@ european-services-trade-analytics/
 
 ## 8. Power BI Layer
 
-The report layer mirrors the semantic layer's grain rules (see §3) — every value
-measure bakes in the same reporting-level, reporter and partner filters, and never
-sums an aggregate row together with the members it contains. Beyond that:
+The current PBIP imports tables directly from Snowflake MARTS and defines business
+measures in its own DAX model; it does not query dbt MetricFlow metrics. This
+duplicates some metric logic. The target Snowflake Semantic View integration is
+not yet implemented.
+
+The report's DAX measures mirror the grain rules in §3 — each value measure uses
+reporting-level, reporter and partner filters, and avoids summing an aggregate row
+together with its members. Beyond that:
 
 - Share measures cannot inherit MetricFlow's protection: a metric filter scopes only
   the numerator, so a share sliced on its own axis collapses to 100%. In DAX the
