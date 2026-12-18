@@ -102,6 +102,14 @@ legitimately suppress a complete world-total cell: Switzerland's `WRL_REST`
 values are all NULL in 2024. The warning records affected reporter/year/flow
 groups; NULL values remain NULL and are never treated as zero.
 
+The partner-partition check uses reporting-level BOP items, matching the metric
+grain; non-reporting totals such as `S` and `SOX` are excluded. The `CRE`
+(credit/export) partition is a blocking assertion. The `DEB` (debit/import) and
+`BAL` (balance) partition is diagnostic and warn-level because published values
+do not reconcile within the current tolerance for every non-null reporting cell.
+The 2026-12-18 dev run reported 12 `BAL` and 10 `DEB` discrepancies at this grain;
+the original all-item test also included 88 non-reporting-level rows.
+
 Reporter and partner are **populations, not hierarchies**, so no boolean can
 express them — the filter is the grain definition. Pinning `WRL_REST` (rows exist
 for every reporter: 38/38 BOP, 30/30 STEC, though values can be suppressed) rather
