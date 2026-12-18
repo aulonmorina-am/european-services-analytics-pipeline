@@ -1,14 +1,14 @@
 -- Layer schemas are set per folder in dbt_project.yml (+schema: staging|intermediate|marts).
--- With --target dev every layer schema is prefixed with dev_ (dev_staging, dev_marts, ...),
--- so local runs never touch the prod schemas in EUROPEAN_SERVICES_ANALYTICS.
--- With --target prod the layer
--- schemas are used as-is.
+-- Dev and prod targets write to separate prefixed schemas. Other targets retain their
+-- own target.schema prefix, rather than falling through to production schemas.
 {% macro generate_schema_name(custom_schema_name, node) -%}
     {%- if custom_schema_name is none -%}
         {{ target.schema }}
     {%- elif target.name == 'dev' -%}
         dev_{{ custom_schema_name | trim }}
+    {%- elif target.name == 'prod' -%}
+        prod_{{ custom_schema_name | trim }}
     {%- else -%}
-        {{ custom_schema_name | trim }}
+        {{ target.schema }}_{{ custom_schema_name | trim }}
     {%- endif -%}
 {%- endmacro %}

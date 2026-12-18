@@ -1,6 +1,6 @@
 {% snapshot snap_bop_observations %}
 
-{# dev target writes DEV_SNAPSHOTS, prod writes SNAPSHOTS (dbt_project.yml vars) #}
+{# dev and prod targets write to separate prefixed snapshot schemas (dbt_project.yml vars). #}
 {{
     config(
         target_schema=var('snapshot_schema'),

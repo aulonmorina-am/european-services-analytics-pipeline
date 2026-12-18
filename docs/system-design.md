@@ -184,15 +184,17 @@ query governed metrics by name.
 dbt runs against two targets defined in the profile (template `dbt/profiles.example.yml`,
 copied to `~/.dbt/profiles.yml` on the host; all secrets via environment variables):
 
-| Target | Warehouse      | Schemas written in `EUROPEAN_SERVICES_ANALYTICS` | Used by                                 |
-| ------ | -------------- | ------------------------------------------------ | --------------------------------------- |
-| `dev`  | `TRANSFORM_WH` | `dev_staging`, `dev_intermediate`, `dev_marts`   | local development only (default target) |
-| `prod` | `TRANSFORM_WH` | `staging`, `intermediate`, `marts`               | CI/CD on merge to `main` only           |
+| Target | Warehouse      | Schemas written in `EUROPEAN_SERVICES_ANALYTICS`                                                                 | Used by                                 |
+| ------ | -------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `dev`  | `TRANSFORM_WH` | `DEV_STAGING`, `DEV_INTERMEDIATE`, `DEV_MARTS`, `DEV_SEEDS`, `DEV_SNAPSHOTS`                                    | local development and PR validation    |
+| `prod` | `TRANSFORM_WH` | `PROD_STAGING`, `PROD_INTERMEDIATE`, `PROD_MARTS`, `PROD_SEEDS`, `PROD_SNAPSHOTS`                               | CI/CD on merge to `main` only           |
 
 - `dev` is the default target (`target: dev` in the profile), so a plain `dbt build` in the
   container can never write the prod schemas.
-- The `dev_` prefix is applied by `dbt/macros/generate_schema_name.sql` whenever
-  `target.name == 'dev'`; the layer schemas come from the `+schema` configs in `dbt_project.yml`.
+- The `dev_` / `prod_` prefixes are applied by `dbt/macros/generate_schema_name.sql`;
+  layer and seed schemas come from `+schema` configs in `dbt_project.yml`.
+- Additional non-prod targets keep their own target-schema prefix and do not fall through
+  to the production schemas.
 - Both targets read sources from the shared, Fivetran-owned `RAW` database (read-only).
 - Production deploys **only** via GitHub Actions on `main` (`.github/workflows/dbt.yml` runs
   `dbt build --target prod` and uploads `target/manifest.json` as the `prod-manifest` artifact).

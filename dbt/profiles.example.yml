@@ -4,9 +4,8 @@
 #   copy dbt\profiles.example.yml %USERPROFILE%\.dbt\profiles.yml
 #
 # All secrets come from environment variables (.env locally, GitHub secrets in CI).
-# The dev target writes dev_* schemas inside EUROPEAN_SERVICES_ANALYTICS (see
-# macros/generate_schema_name.sql); only the prod target writes the real
-# staging/intermediate/marts schemas.
+# The dev and prod targets write to separate dev_* and prod_* schemas inside
+# EUROPEAN_SERVICES_ANALYTICS (see macros/generate_schema_name.sql).
 european_services_analytics:
   # Default target: a plain `dbt build` in the container always hits dev, never prod.
   target: dev
@@ -32,5 +31,5 @@ european_services_analytics:
       private_key_passphrase: "{{ env_var('DBT_PRIVATE_KEY_PASSPHRASE', '') }}"
       database: EUROPEAN_SERVICES_ANALYTICS
       warehouse: TRANSFORM_WH
-      schema: MARTS
+      schema: PROD
       threads: 4

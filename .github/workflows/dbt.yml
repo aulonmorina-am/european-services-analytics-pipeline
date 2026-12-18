@@ -1,7 +1,7 @@
 name: dbt
 
-# CI/CD only deploys to production. The dev target (EUROPEAN_SERVICES_ANALYTICS.DEV_*
-# schemas) is local-only and is never run in CI — see docs/system-design.md.
+# This workflow deploys production to EUROPEAN_SERVICES_ANALYTICS.PROD_* on main.
+# PR validation uses the isolated DEV_* schemas in dbt-pr.yml.
 on:
   push:
     branches: [main]

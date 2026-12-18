@@ -3,8 +3,8 @@ name: dbt PR (Slim CI)
 # Lightweight PR gate: lint + unit tests + dbt parse, then a Slim CI build that
 # only builds models changed in the PR plus their downstream dependents
 # (--select state:modified+ --defer --state <prod manifest>). Runs on the dev
-# target, so it materializes into EUROPEAN_SERVICES_ANALYTICS.DEV_* schemas and
-# never touches prod (the snapshot goes to DEV_SNAPSHOTS, see dbt_project.yml vars).
+# target and writes to EUROPEAN_SERVICES_ANALYTICS.DEV_* schemas; unchanged refs
+# may be read from the PROD_* manifest, but this workflow never writes there.
 on:
   pull_request:
     paths:
