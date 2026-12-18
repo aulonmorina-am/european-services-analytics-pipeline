@@ -88,7 +88,7 @@ definitions, never left to BI:
 | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `*__is_reporting_level` flags (service, NACE, characteristic) | Each dimension nests totals over their members. `SOX` sits beside the 13 BPM6 sections; `TOTAL`/`A_B`/`UNK` beside the NACE sections; the STEC `size_class` and `enterprise_control` partitions are alternative cuts of the same population. Summing across a level over-counts. |
 | `geo__is_eu_aggregate = false`                                | `EU27_2020` is a pre-computed row that overlaps the member rows.                                                                                                                                                                                                                 |
-| `partner__partner_code = 'WRL_REST'`                          | `WRL_REST`, `EXT_EU27_2020`, `EU27_2020` and the regional aggregates all overlap.                                                                                                                                                                                                |
+| `partner__partner_code = 'WRL_REST'`                          | `WRL_REST` is the consistently published world-total grain; `EXT_EU27_2020`, `EU27_2020` and regional aggregates overlap it. Its value may still be suppressed (for example, CH in 2024).                                                                                           |
 | A `flow__flow_direction` filter                               | The fact stores CRE, DEB and BAL as separate rows. A metric without a flow filter sums all three: the balance is already exports minus imports, so it is counted twice and two opposite directions are added.                                                                      |
 | NULL `value_eur`                                              | Marks confidential/missing. SUM skips it; never coalesce to 0.                                                                                                                                                                                                                   |
 
@@ -96,12 +96,18 @@ The flags are **declared in the seeds**, not inferred from position. `SOX` is a
 level-1 child of `S` but duplicates its 11 siblings, so deriving the flag from
 `service_level = 1` would over-count BOP exports by ~42%.
 
+The reporter/year/flow coverage guard is warn-level because Eurostat can
+legitimately suppress a complete world-total cell: Switzerland's `WRL_REST`
+values are all NULL in 2024. The warning records affected reporter/year/flow
+groups; NULL values remain NULL and are never treated as zero.
+
 Reporter and partner are **populations, not hierarchies**, so no boolean can
-express them — the filter is the grain definition. Pinning `WRL_REST` (present for
-every reporter: 38/38 BOP, 30/30 STEC) rather than `partner_type = 'country'`
-(available for only 5 of 30 STEC reporters) is what keeps STEC from silently
-dropping 25 reporters. Partner-country detail lives in the `*_by_partner` metric,
-and the `*_eu27` variants read the pre-computed EU27 row for headline cards.
+express them — the filter is the grain definition. Pinning `WRL_REST` (rows exist
+for every reporter: 38/38 BOP, 30/30 STEC, though values can be suppressed) rather
+than `partner_type = 'country'` (available for only 5 of 30 STEC reporters) is
+what keeps STEC from silently dropping 25 reporters. Partner-country detail lives
+in the `*_by_partner` metric, and the `*_eu27` variants read the pre-computed EU27
+row for headline cards.
 
 #### Surrogate keys
 

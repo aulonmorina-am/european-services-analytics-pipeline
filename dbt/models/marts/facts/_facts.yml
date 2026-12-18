@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: fct_bop_services_trade
-    description: "Fact: BPM6 international trade in services, one row per year x service x flow x partner x reporting area, value in EUR. Long grain — BAL/CRE/DEB kept as rows via dim_flow."
+    description: "Fact: BPM6 international trade in services, one row per year x service x flow x partner x reporting area, value in EUR. Long grain — BAL/CRE/DEB kept as rows via dim_flow. NULL values are legitimate; Eurostat suppresses all WRL_REST values for Switzerland in 2024, surfaced by the warn-level coverage test."
     semantic_model:
       enabled: true
     # Default time dimension for the model's metrics (annual data, stored as Jan 1).
