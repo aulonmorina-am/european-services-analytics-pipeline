@@ -217,6 +217,23 @@ reference data checked into the repo, labelled from the official Eurostat codeli
 If a new code appears in the data, the `relationships` tests on the intermediate
 models fail the build — extend the relevant CSV by hand in that case.
 
+Partner and reporting-area `is_european` flags follow the UNSD M49 Europe region,
+not EU membership or a general cultural/geographic judgment. Eurostat aliases `EL`
+and `UK` are matched to M49's Greece and United Kingdom entries. M49 assigns Cyprus
+and Türkiye to Western Asia; Eurostat's `XK` (Kosovo*) has no M49 entry, so its
+`is_european` value is NULL rather than an assumed true/false. Aggregates are false
+because they are not country/area entries in this classification. M49 groupings are
+for statistical convenience and do not imply political affiliation.
+
+`partner_area` groups Eurostat partner codes; it does not calculate intra-/extra-EU
+trade relative to a reporting geo. In particular, `EXTRA_EU` denotes Eurostat's
+`EXT_EU27_2020` and `EXT_EU_NAL` aggregates, while `EXT_EA20` and `EXT_EA_NAL`
+remain separate extra-euro-area codes (as does `EXT_EA21`, introduced for 2026).
+`EA21` is an EU aggregate, while `EXT_EA21` is not an extra-EU aggregate.
+`is_extra_eu_aggregate` is true only for the two `EXT_EU*` codes. Sources:
+[UNSD M49](https://unstats.un.org/unsd/methodology/m49/)
+and [Eurostat BOP_ITS6_DET](https://ec.europa.eu/eurostat/databrowser/product/view/bop_its6_det).
+
 ## 5. Pipeline Workflow
 
 GitHub Actions coordinates the execution of the pipeline:

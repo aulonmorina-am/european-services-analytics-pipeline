@@ -22,11 +22,25 @@ seeds:
                 values: ["true", "false"]
 
   - name: geo_areas
+    description: "Reporting-area codelist. is_european follows the UNSD M49 Europe region; EU27_2020 is an aggregate, and XK is unclassified because M49 has no entry for it."
     columns:
       - name: geo
         data_tests: [not_null, unique]
+      - name: geo_label
+        data_tests: [not_null]
+      - name: is_eu_aggregate
+        data_tests: [not_null]
+      - name: is_eu_member
+        data_tests: [not_null]
+      - name: is_european
+        description: "True for Eurostat areas assigned to the UNSD M49 Europe region; false for other areas, including Cyprus and Türkiye (M49 Western Asia) and aggregates; null when M49 has no corresponding entry (XK)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["true", "false"]
 
   - name: partners
+    description: "Partner codelist. partner_area classifies partner codes, not a reporter-relative trade relationship: EU_MEMBER (27 members), EU_AGGREGATE (EU27_2020, EA20, EA21, INT_EU_NAL, INT_EA_NAL, EU27_2020_NEA20[_X_DK_SE]), EU_INSTITUTION (ECB, EIB, ESM, EFSF, EUI), EXTRA_EU (Eurostat's EXT_EU27_2020 and EXT_EU_NAL aggregates), EXTRA_EA (EXT_EA20, EXT_EA21, EXT_EA_NAL), WORLD (WRL_REST), NON_EU_COUNTRY, OTHER_AGGREGATE. is_extra_eu_aggregate is true only for EXT_EU27_2020 and EXT_EU_NAL."
     columns:
       - name: partner
         data_tests: [not_null, unique]
@@ -35,6 +49,21 @@ seeds:
           - accepted_values:
               arguments:
                 values: [country, aggregate]
+      - name: partner_area
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [EU_MEMBER, EU_AGGREGATE, EU_INSTITUTION, EXTRA_EU, EXTRA_EA, WORLD, NON_EU_COUNTRY, OTHER_AGGREGATE]
+      - name: is_european
+        description: "True for Eurostat partner codes assigned to the UNSD M49 Europe region; false for other areas and aggregates; null when M49 has no corresponding entry (XK). Eurostat EL and UK labels map to M49 Greece and United Kingdom."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["true", "false"]
+      - name: is_extra_eu_aggregate
+        description: "TRUE only for EXT_EU27_2020 and EXT_EU_NAL. EXT_EA20/EXT_EA21/EXT_EA_NAL are extra-euro-area, NOT extra-EU, and are false here (see partner_area = EXTRA_EA)."
+        data_tests: [not_null]
 
   - name: flows
     columns:

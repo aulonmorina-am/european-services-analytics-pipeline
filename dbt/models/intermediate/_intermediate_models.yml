@@ -35,10 +35,20 @@ models:
           - accepted_values:
               arguments:
                 values: [country, aggregate]
+      - name: partner_area
+        description: "Code-level partner grouping: EU_MEMBER | EU_AGGREGATE | EU_INSTITUTION | EXTRA_EU | EXTRA_EA | WORLD | NON_EU_COUNTRY | OTHER_AGGREGATE. EXTRA_EU identifies Eurostat's EXT_EU27_2020 / EXT_EU_NAL aggregates; it is not derived relative to the reporting geo. EA21 is an EU aggregate; EXT_EA21 is a separate extra-euro-area aggregate."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [EU_MEMBER, EU_AGGREGATE, EU_INSTITUTION, EXTRA_EU, EXTRA_EA, WORLD, NON_EU_COUNTRY, OTHER_AGGREGATE]
       - name: is_eu_member
         data_tests: [not_null]
       - name: is_extra_eu_aggregate
+        description: "TRUE only for EXT_EU27_2020 and EXT_EU_NAL. EXT_EA20/EXT_EA21/EXT_EA_NAL are EXTRA_EA, not extra-EU."
         data_tests: [not_null]
+      - name: is_european
+        description: "True for codes assigned to the UNSD M49 Europe region; false for other areas and aggregates; null where M49 has no corresponding entry (XK)."
 
   - name: int_geo_area
     description: "Reporting-area dimension (geo codes actually extracted)."
@@ -51,6 +61,8 @@ models:
         data_tests: [not_null]
       - name: is_eu_member
         data_tests: [not_null]
+      - name: is_european
+        description: "True for codes assigned to the UNSD M49 Europe region; false for other areas and aggregates; null where M49 has no corresponding entry (XK)."
 
   - name: int_bop_its_6_det
     description: "Typed fact for BPM6 trade in services: one row per frequency/currency/bop_item/flow/partner/geo/year, values converted to EUR, joined to all reference dimensions."

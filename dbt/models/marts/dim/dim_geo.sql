@@ -4,5 +4,6 @@ SELECT
     geo,
     geo_label,
     is_eu_aggregate,
-    is_eu_member
+    is_eu_member,
+    is_european
 FROM {{ ref('int_geo_area') }}

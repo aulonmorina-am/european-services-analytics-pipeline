@@ -101,12 +101,26 @@ models:
                 values: [country, aggregate]
         dimension:
           type: categorical
+      - name: partner_area
+        description: "Code-level partner grouping, not a reporter-relative trade classification. EXTRA_EU identifies Eurostat's EXT_EU27_2020 / EXT_EU_NAL aggregates; EXT_EA* are separate euro-area aggregates. EA21 is an EU aggregate."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [EU_MEMBER, EU_AGGREGATE, EU_INSTITUTION, EXTRA_EU, EXTRA_EA, WORLD, NON_EU_COUNTRY, OTHER_AGGREGATE]
+        dimension:
+          type: categorical
       - name: is_eu_member
         data_tests: [not_null]
         dimension:
           type: categorical
       - name: is_extra_eu_aggregate
+        description: "TRUE only for EXT_EU27_2020 and EXT_EU_NAL. EXT_EA20/EXT_EA21/EXT_EA_NAL are EXTRA_EA, not extra-EU."
         data_tests: [not_null]
+        dimension:
+          type: categorical
+      - name: is_european
+        description: "True for codes assigned to the UNSD M49 Europe region; false for other areas and aggregates; null where M49 has no corresponding entry (XK)."
         dimension:
           type: categorical
 
@@ -134,6 +148,10 @@ models:
           type: categorical
       - name: is_eu_member
         data_tests: [not_null]
+        dimension:
+          type: categorical
+      - name: is_european
+        description: "True for codes assigned to the UNSD M49 Europe region; false for other areas and aggregates; null where M49 has no corresponding entry (XK)."
         dimension:
           type: categorical
 
