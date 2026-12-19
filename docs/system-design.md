@@ -18,7 +18,7 @@ Fivetran
 Snowflake
      |
      v
-dbt Core (models + Semantic Layer / MetricFlow)
+dbt Core (models + MetricFlow + Snowflake Semantic View package)
      |
      v
 Snowflake Analytics
@@ -76,10 +76,12 @@ Every mart model carries an inline `semantic_model` block (dbt v1.12+ spec) in
 `dbt/models/marts/**/_*.yml`. Entities join facts to dims; `year_start` (Jan 1) on
 `dim_year` is both the time dimension and the MetricFlow time spine.
 
-The two facts carry 21 metrics: gross trade, observation and missing-observation
-counts; exports/imports/balance (via `flow__flow_direction`); derived net balance
-and YoY growth (`offset_window: 1 year`); three share metrics; a partner breakdown;
-and two EU27 aggregate-row variants.
+The original two facts carried 21 MetricFlow metrics: gross trade, observation
+and missing-observation counts; exports/imports/balance (via
+`flow__flow_direction`); derived net balance and YoY growth
+(`offset_window: 1 year`); three share metrics; a partner breakdown; and EU27
+aggregate-row variants. The current set has 34 metrics after 13 additional
+metrics were added to cover DAX definitions that were not in the original set.
 
 Five rules govern every value metric. They are all baked into the metric
 definitions, never left to BI:
@@ -101,6 +103,23 @@ The reporter/year/flow coverage guard is warn-level because Eurostat can
 legitimately suppress a complete world-total cell: Switzerland's `WRL_REST`
 values are all NULL in 2024. The warning records affected reporter/year/flow
 groups; NULL values remain NULL and are never treated as zero.
+
+The `Snowflake-Labs/dbt_semantic_view` package materializes native Snowflake
+Semantic Views from SQL model bodies; it does not translate MetricFlow YAML
+automatically. `dbt/models/semantic_views/sv_bop_trade.sql` and
+`sv_stec_trade.sql` mirror the MetricFlow metrics and expose the existing
+dimensional attributes. They are enabled for the `dev` and `prod` targets and land in
+`DEV_SEMANTIC_VIEWS` / `PROD_SEMANTIC_VIEWS`. Production deployment happens only
+through the `dbt` GitHub Actions workflow on push to `main`.
+`docs/semantic-layer-migration.md` records the DAX-to-MetricFlow mapping and
+known context differences.
+
+The Power BI model is not yet switched to consume these native semantic views.
+The Microsoft Snowflake connector supports DirectQuery and native SQL, but its
+documented Navigator flow exposes tables; direct interactive use of Semantic
+View metrics through the connector has not yet been validated. Keep the existing
+Power BI measures until a supported query path and filter-context parity are
+verified.
 
 The partner-partition check uses reporting-level BOP items, matching the metric
 grain; non-reporting totals such as `S` and `SOX` are excluded. The `CRE`

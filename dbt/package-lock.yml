@@ -1,5 +1,8 @@
 packages:
   - name: dbt_utils
     package: dbt-labs/dbt_utils
-    version: 1.4.1
-sha1_hash: a4da77dcded39caf20bd661f0098cbffd9735800
+    version: 1.4.2
+  - name: dbt_semantic_view
+    package: Snowflake-Labs/dbt_semantic_view
+    version: 1.0.6
+sha1_hash: ac91ee1f9606fa2be1a3289a8afd55cd78bc7b4d

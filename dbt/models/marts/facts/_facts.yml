@@ -198,6 +198,106 @@ models:
         agg: sum
         expr: value_eur
         filter: "{{ Dimension('flow__flow_direction') }} = 'exports' AND {{ Dimension('service__is_reporting_level') }} = true AND {{ Dimension('geo__geo_code') }} = 'EU27_2020' AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_exports_eur_eu_members
+        description: "Exports to the world reported by EU member countries, excluding the pre-computed EU aggregate row."
+        label: "BOP exports by EU members (EUR)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} = 'exports' AND {{ Dimension('service__is_reporting_level') }} = true AND {{ Dimension('geo__is_eu_member') }} = true AND {{ Dimension('geo__is_eu_aggregate') }} = false AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_exports_eur_non_eu_reporters
+        description: "Exports to the world reported by non-EU reporting areas, excluding EU aggregate rows."
+        label: "BOP exports by non-EU reporters (EUR)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} = 'exports' AND {{ Dimension('service__is_reporting_level') }} = true AND {{ Dimension('geo__is_eu_member') }} = false AND {{ Dimension('geo__is_eu_aggregate') }} = false AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_ict_exports_eur
+        description: "Exports of ICT services to the world at the BOP reporting grain."
+        label: "BOP ICT exports (EUR)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} = 'exports' AND {{ Dimension('service__is_reporting_level') }} = true AND {{ Dimension('service__is_ict_service') }} = true AND {{ Dimension('geo__is_eu_aggregate') }} = false AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_ict_telecom_exports_eur
+        description: "Exports for BOP item SI1, preserving the Power BI measure's item-level filter."
+        label: "BOP telecommunications exports (EUR)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} = 'exports' AND {{ Dimension('service__service_code') }} = 'SI1' AND {{ Dimension('geo__is_eu_aggregate') }} = false AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_ict_computer_exports_eur
+        description: "Exports for BOP item SI2, preserving the Power BI measure's item-level filter."
+        label: "BOP computer services exports (EUR)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} = 'exports' AND {{ Dimension('service__service_code') }} = 'SI2' AND {{ Dimension('geo__is_eu_aggregate') }} = false AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_ict_information_exports_eur
+        description: "Exports for BOP item SI3, preserving the Power BI measure's item-level filter."
+        label: "BOP information services exports (EUR)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} = 'exports' AND {{ Dimension('service__service_code') }} = 'SI3' AND {{ Dimension('geo__is_eu_aggregate') }} = false AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_ict_category_exports_eur
+        description: "Exports for BOP items SI1, SI2, and SI3, with the same item set as the Power BI ICT Category Share numerator."
+        label: "BOP ICT category exports (EUR)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} = 'exports' AND {{ Dimension('service__service_code') }} IN ('SI1', 'SI2', 'SI3') AND {{ Dimension('geo__is_eu_aggregate') }} = false AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_ict_category_exports_share
+        description: "Share of BOP ICT exports represented by SI1, SI2, and SI3, matching the Power BI ICT Category Share definition."
+        label: "BOP ICT category share"
+        type: derived
+        expr: category_exports / nullif(ict_exports, 0)
+        input_metrics:
+          - name: bop_ict_category_exports_eur
+            alias: category_exports
+          - name: bop_ict_exports_eur
+            alias: ict_exports
+      - name: bop_ict_computer_exports_share
+        description: "Contextual ratio of SI2 computer-service exports to total BOP ICT exports; replaces the Power BI calculated-column ratio as a filter-responsive metric."
+        label: "BOP computer share of ICT exports"
+        type: derived
+        expr: computer_exports / nullif(ict_exports, 0)
+        input_metrics:
+          - name: bop_ict_computer_exports_eur
+            alias: computer_exports
+          - name: bop_ict_exports_eur
+            alias: ict_exports
+      - name: bop_imports_eur_eu27
+        description: "EU27 aggregate-row imports from the world, using the pre-computed EU27_2020 row."
+        label: "BOP imports (EUR, EU27 aggregate row)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} = 'imports' AND {{ Dimension('service__is_reporting_level') }} = true AND {{ Dimension('geo__geo_code') }} = 'EU27_2020' AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_net_balance_eur_eu27
+        description: "EU27 aggregate-row exports minus imports, matching the Power BI EU27 calculated net balance."
+        label: "BOP net balance (EUR, EU27 aggregate row)"
+        type: derived
+        expr: exports - imports
+        input_metrics:
+          - name: bop_exports_eur_eu27
+            alias: exports
+          - name: bop_imports_eur_eu27
+            alias: imports
+      - name: bop_gross_services_trade_eur_eu27
+        description: "EU27 aggregate-row exports plus imports, excluding the reported balance flow."
+        label: "BOP gross services trade (EUR, EU27 aggregate row)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} IN ('exports', 'imports') AND {{ Dimension('service__is_reporting_level') }} = true AND {{ Dimension('geo__geo_code') }} = 'EU27_2020' AND {{ Dimension('partner__partner_code') }} = 'WRL_REST'"
+      - name: bop_exports_eur_eu27_by_partner
+        description: "EU27 aggregate-row exports by partner country, matching the Power BI country-detail measure."
+        label: "BOP exports by partner (EUR, EU27 aggregate row)"
+        type: simple
+        agg: sum
+        expr: value_eur
+        filter: "{{ Dimension('flow__flow_direction') }} = 'exports' AND {{ Dimension('service__is_reporting_level') }} = true AND {{ Dimension('geo__geo_code') }} = 'EU27_2020' AND {{ Dimension('partner__partner_type') }} = 'country'"
 
   - name: fct_stec_services_trade
     description: "Fact: services trade by enterprise characteristics (ext_stec01/02/03), one row per year x characteristic x nace x flow x partner x geo, value in EUR."
