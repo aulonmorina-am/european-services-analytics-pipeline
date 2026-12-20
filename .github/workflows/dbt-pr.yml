@@ -93,10 +93,19 @@ jobs:
         run: git diff --exit-code dbt/package-lock.yml
 
       - name: Write Snowflake private key
+        env:
+          DBT_SNOWFLAKE_PRIVATE_KEY: ${{ secrets.DBT_SNOWFLAKE_PRIVATE_KEY }}
         run: |
           mkdir -p "$DBT_PROFILES_DIR"
-          printf '%s' "${{ secrets.DBT_SNOWFLAKE_PRIVATE_KEY }}" > "$DBT_PRIVATE_KEY_PATH"
-          chmod 600 "$DBT_PRIVATE_KEY_PATH"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          key_path = Path(os.environ["DBT_PRIVATE_KEY_PATH"])
+          private_key = os.environ["DBT_SNOWFLAKE_PRIVATE_KEY"].replace("\\n", "\n")
+          key_path.write_text(private_key)
+          key_path.chmod(0o600)
+          PY
 
       - name: Install dbt profile from template
         run: cp dbt/profiles.example.yml "$DBT_PROFILES_DIR/profiles.yml"
